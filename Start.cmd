@@ -1,4 +1,4 @@
-@echo off
+﻿@echo off
 setlocal
 cd /d "%~dp0"
 title Time Sync Bot
@@ -19,7 +19,7 @@ if errorlevel 1 (
   node -e "process.exit(Number(process.versions.node.split('.')[0])>=20?0:1)" >nul 2>nul
   if errorlevel 1 (
     echo Node.js was installed, but Windows cannot find it yet.
-    echo Close this window and run Start Time Sync.bat again.
+    echo Close this window and run Start.cmd again.
     pause
     exit /b 1
   )
@@ -40,10 +40,11 @@ if not exist .env (
 )
 
 set "HOST=0.0.0.0"
-for /f "delims=" %%I in ('node -e "const os=require(`node:os`);const all=Object.entries(os.networkInterfaces()).flatMap(([name,entries])=>entries.filter(x=>x.family===`IPv4`&&!x.internal).map(x=>({name,address:x.address})));all.sort((a,b)=>Number(/virtual|vethernet|wsl|docker|vmware|virtualbox/i.test(a.name))-Number(/virtual|vethernet|wsl|docker|vmware|virtualbox/i.test(b.name)));console.log(all[0]?.address||`127.0.0.1`)"') do set "DASHBOARD_IP=%%I"
+set "DASHBOARD_IP=127.0.0.1"
+for /f "usebackq delims=" %%I in (`node -e "const os=require('node:os');const all=Object.entries(os.networkInterfaces()).flatMap(([name,entries])=>entries.filter(x=>x.family==='IPv4'&&!x.internal).map(x=>({name,address:x.address})));all.sort((a,b)=>Number(/virtual|vethernet|wsl|docker|vmware|virtualbox/i.test(a.name))-Number(/virtual|vethernet|wsl|docker|vmware|virtualbox/i.test(b.name)));process.stdout.write(all[0]?all[0].address:'127.0.0.1')"`) do set "DASHBOARD_IP=%%I"
 if not defined DASHBOARD_IP set "DASHBOARD_IP=127.0.0.1"
 start "Open Time Sync Dashboard" cmd /c "ping 127.0.0.1 -n 3 >nul & start http://%DASHBOARD_IP%:3000"
-npm start
+call npm start
 echo.
 echo Time Sync Bot has stopped.
 pause
