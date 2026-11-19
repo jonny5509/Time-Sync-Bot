@@ -84,7 +84,7 @@ async function runSync() {
         await adapters.get(change.service).addSeconds(change.addSeconds);
         results.push({ ...change, status: "changed" });
         await logEvent("success", change.service + ": timer synchronized.", {
-          previousTime: change.before, addedTime: change.add, targetTime: change.target,
+          previousTime: change.before, addedTime: change.add, addedSeconds: change.addSeconds, targetTime: change.target,
           result: "Adapter accepted the change request"
         });
       } catch (e) {

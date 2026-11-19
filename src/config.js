@@ -9,6 +9,7 @@ const defaults = {
   discordClientId: "",
   discordGuildId: "",
   discordBotToken: "",
+  discordDetected: false,
   maxAdditionSeconds: 2592000,
   integrations: {
     chaster: { enabled: false, apiToken: "", timerId: "", userId: "" },
@@ -52,11 +53,16 @@ function saveSettings(settings) {
 }
 
 function publicSettings(s) {
+  const clientId = s.discordClientId || "";
+  const inviteUrl = /^\d+$/.test(clientId)
+    ? `https://discord.com/oauth2/authorize?client_id=${clientId}&scope=bot%20applications.commands&permissions=268520465`
+    : "";
   return {
     discordLogChannelId: s.discordLogChannelId || "",
-    discordClientId: s.discordClientId || "",
+    discordClientId: clientId,
     discordGuildId: s.discordGuildId || "",
     discordTokenConfigured: Boolean(s.discordBotToken),
+    discordInviteUrl: inviteUrl,
     maxAdditionSeconds: s.maxAdditionSeconds,
     integrations: Object.fromEntries(Object.entries(s.integrations).map(([name, v]) => [name, {
       enabled: Boolean(v.enabled), timerId: v.timerId || "", userId: v.userId || "", tokenConfigured: Boolean(v.apiToken)

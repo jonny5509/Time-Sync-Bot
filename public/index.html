@@ -5,31 +5,45 @@
 <title>Time Sync Bot</title><link rel="stylesheet" href="/style.css">
 </head>
 <body>
-<header><div><div class="eyebrow">LOCAL CONTROL PANEL</div><h1>Time Sync Bot</h1><p>Chaster · Chastify · EmlaLock</p></div><span id="status" class="pill stopped">STOPPED</span></header>
-<nav><button class="tab active" data-page="dashboard">Dashboard</button><button class="tab" data-page="setup">Setup</button><button class="tab" data-page="logs">Logs</button></nav>
+<div class="topbar"><div><h1>Time Sync Bot</h1><small>Chaster · Chastify · EmlaLock</small></div><nav class="actions"><button class="tab active" data-page="dashboard" type="button">Dashboard</button><button class="tab" data-page="setup" type="button">Setup</button><button class="tab" data-page="logs" type="button">Activity logs</button><button class="tab" data-page="reports" type="button">Reports</button></nav></div>
 <main>
 <section id="dashboard" class="page">
-<div class="notice"><strong>Stopped by default.</strong> Automatic checks run every 10 minutes only after you start them. Manual sync is separate.</div>
-<div class="cards">
-<article><span class="muted">Automatic mode</span><strong id="mode">Stopped</strong><span class="muted">10-minute interval</span></article>
-<article><span class="muted">Last check</span><strong id="lastCheck">Never</strong><span class="muted">Automatic or manual</span></article>
-<article><span class="muted">Last result</span><strong id="lastResult">No sync yet</strong><span class="muted">Open logs for details</span></article>
+<div class="card hero"><div><span id="status" class="pill stopped">STOPPED</span><h2>Live timer overview</h2><p>Local timer synchronization dashboard and controls.</p><small class="muted">Automatic checks run every 10 minutes only after you start them. Manual sync is separate.</small></div><div class="actions"><span class="pill">Schedule: 10-minute clock boundaries</span></div></div>
+<div class="stat-grid">
+<div class="stat"><small>Automatic mode</small><strong id="mode">Stopped</strong><small>10-minute interval</small></div>
+<div class="stat"><small>Last check</small><strong id="lastCheck">Never</strong><small>Automatic or manual</small></div>
+<div class="stat"><small>Last result</small><strong id="lastResult">No sync yet</strong><small>Open logs for details</small></div>
+<div class="stat"><small>Live readings</small><strong>Timers</strong><small><button id="refreshTimers" type="button">Refresh times</button></small></div>
 </div>
-<div class="actions"><button id="start" class="primary">Start automatic sync</button><button id="stop" class="danger">Stop automatic sync</button><button id="preview">Preview differences</button><button id="sync" class="primary">Run manual sync</button></div>
-<div class="section-head"><h2>Live timer readings</h2><button id="refreshTimers" type="button">Refresh times</button></div><p class="muted small">Reads each configured service directly and refreshes every 30 seconds. These readings do not change any timers.</p><div id="liveTimers" class="cards"><article><span class="muted">Timers</span><strong>Loading…</strong><span class="muted small">Reading provider APIs</span></article></div><p id="liveUpdated" class="muted small">Not refreshed yet.</p><h2>Preview / latest result</h2><pre id="result" class="output">Configure integrations in Setup. Timer differences are previewed, but live changes remain blocked until Chaster time-writing is verified and all providers are tested.</pre>
+<div class="card" style="padding-bottom:10px"><p class="muted small" style="margin:0">Reads each configured service directly and refreshes every 30 seconds. These readings do not change any timers. <span id="liveUpdated">Not refreshed yet.</span></p></div>
+<div class="grid" id="timersGrid">
+<div id="liveTimers" style="display:contents"><div class="card timer-card"><h3>Timers</h3><div class="timer">Loading…</div><small>Reading provider APIs</small></div></div>
+<div class="card timer-card"><h3>Time elapsed</h3><div id="elapsed-timer" class="timer">—</div><small>Start time is not available from the connected provider API</small></div>
+</div>
+<div class="card"><h2>Quick controls</h2><div class="actions"><button id="start" class="primary" type="button">Start automatic sync</button><button id="stop" class="danger" type="button">Stop automatic sync</button><button id="preview" type="button">Preview differences</button><button id="sync" class="primary" type="button">Run manual sync</button></div></div>
+<div class="card" id="timeAddedCard"><h2>Time added by service</h2><div class="log-list"><div class="log-row"><strong>Chaster</strong><span id="added-chaster">+00</span><small>Recorded time added in retained activity history</small></div><div class="log-row"><strong>EmlaLock</strong><span id="added-emlalock">+00</span><small>Recorded time added in retained activity history</small></div><div class="log-row"><strong>Chastify</strong><span id="added-chastify">+00</span><small>Recorded time added in retained activity history</small></div></div><small id="timeAddedNote">Includes successful automatic sync corrections and verified manual additions. Totals reflect retained audit-log history.</small></div>
+<div class="card"><div class="section-head"><h2>Recent activity</h2><a href="#" id="viewFullLog">View full log (0) →</a></div><div id="recentActivity" class="log-list"><p class="muted">No activity recorded yet.</p></div></div>
+<div class="card"><h2>Preview / latest result</h2><pre id="result" class="output">Configure integrations in Setup. Timer differences are previewed, but live changes remain blocked until Chaster time-writing is verified and all providers are tested.</pre></div>
 </section>
 <section id="setup" class="page hidden">
+<div class="card">
 <h2>Setup</h2><p class="muted">Secrets are encrypted with Windows DPAPI for your Windows user. Saved secrets are never sent back to this page; blank secret fields keep the existing secret.</p>
 <form id="settingsForm">
-<label>Discord bot token <input name="discordBotToken" type="password" autocomplete="new-password" placeholder="Paste token once (masked)"></label><p class="muted small">Create your bot in the <a href="https://discord.com/developers/applications" target="_blank" rel="noopener noreferrer">Discord Developer Portal</a>. Open your application → Bot to get/reset the token. Keep it private.</p>
-<label class="checkline"><input name="clearDiscordBotToken" type="checkbox"> Clear saved Discord bot token</label>
-<label>Discord application / client ID <input name="clientId" placeholder="Application ID from Discord Developer Portal"></label><p class="muted small">Use the Application ID on your app’s General Information page. For server and channel IDs, enable Developer Mode in <a href="https://support.discord.com/hc/en-us/articles/206346498" target="_blank" rel="noopener noreferrer">Discord’s Advanced settings</a>, then right-click the server or channel and choose Copy ID.</p>
-<label>Discord server / guild ID (optional) <input name="guildId" placeholder="Guild ID for faster command registration"></label>
-<label>Discord log channel ID <input name="discordLogChannelId" placeholder="Channel ID where changes should be logged"></label>
+<h3>1. Connect the Discord bot</h3>
+<p>LockSync uses slash commands; Message Content Intent is not required. The bot only requests the Guilds intent.</p>
+<label>Bot token <input name="discordBotToken" type="password" autocomplete="new-password" placeholder="Enter value"></label>
+<p class="muted small">Paste the bot token from the Discord Developer Portal. The Application / Client ID and Server / Guild ID are detected automatically after the bot connects.</p>
+<p id="discordInviteWrap" class="muted small hidden"><strong>Invite the bot:</strong> <a id="discordInviteLink" href="#" target="_blank" rel="noopener noreferrer">Invite to your server</a></p>
+<p id="discordInvitePending" class="muted small">The bot invitation link will appear automatically after LockSync detects the Application / Client ID.</p>
+<p class="muted small"><strong>Bot permissions:</strong> View Channel, Send Messages, Embed Links, Read Message History, Manage Roles, Manage Channels and Create Instant Invite. <strong>Scopes:</strong> <code>bot</code> and <code>applications.commands</code>.</p>
+<p class="muted small">After joining, LockSync selects the server if the bot is in exactly one server, finds or creates <code>#bot</code>, and saves the IDs automatically.</p>
+<label class="checkline"><input name="clearDiscordBotToken" type="checkbox"> Clear saved Discord bot token and detected Discord IDs</label>
+<div id="discordDetected" class="muted small"></div>
 <label>Maximum time addition (hours) <input name="maxHours" type="number" min="0" max="8760" value="720"></label>
 <div id="integrations"></div><button class="primary" type="submit">Save settings</button>
-</form><p class="muted small">Restart the app after changing the Discord bot token or application/server IDs. IDs are not secret, but are stored locally.</p>
-<div class="reset-zone">
+</form><p class="muted small">Restart the app after saving a new Discord bot token so it can connect and detect the Application / Client ID, server, and #bot channel automatically.</p>
+</div>
+<div class="reset-zone card">
 <h3>Settings backup and restore</h3>
 <p>Create a portable encrypted backup of your settings, integration IDs, and saved credentials. Choose a strong passphrase and keep it separate from the backup file. The backup can be restored on another Windows account or PC; restored credentials are encrypted for that Windows user.</p>
 <label>Backup passphrase <input id="backupPassphrase" type="password" autocomplete="new-password" minlength="12" placeholder="At least 12 characters"></label>
@@ -38,9 +52,26 @@
 <div class="actions"><button id="restoreBackup" type="button" class="danger">Restore settings from file</button></div>
 <p class="muted small">Restoring replaces current settings. Automatic sync stays stopped. Never share the backup file or passphrase; the encrypted file contains your credentials.</p>
 </div>
-<div class="reset-zone"><h3>Factory reset</h3><p>This permanently deletes saved settings, encrypted service/Discord tokens, local logs, and the local .env file. Automatic sync will stop. This cannot delete messages already sent to Discord or revoke tokens at their providers.</p><button id="factoryReset" class="danger">Factory reset — erase all local data</button></div>
+<div class="reset-zone card"><h3>Factory reset</h3><p>This permanently deletes saved settings, encrypted service/Discord tokens, local logs, and the local .env file. Automatic sync will stop. This cannot delete messages already sent to Discord or revoke tokens at their providers.</p><button id="factoryReset" class="danger">Factory reset — erase all local data</button></div>
 </section>
-<section id="logs" class="page hidden"><div class="section-head"><h2>Recent logs</h2><button id="refreshLogs">Refresh</button></div><div id="logList" class="log-list"></div></section>
+<section id="logs" class="page hidden"><div class="card"><div class="section-head"><h2>Activity logs</h2><div class="actions"><button id="exportLogsCsv" type="button">Export CSV</button><button id="refreshLogs">Refresh</button></div></div>
+<div class="filters actions"><label>Search <input id="logQuery" placeholder="Search message or details"></label><label>Level <select id="logLevel"><option value="">All</option><option value="info">info</option><option value="success">success</option><option value="warning">warning</option><option value="error">error</option></select></label></div>
+<p id="logsMeta" class="muted small"></p>
+<div id="logList" class="log-list"></div></div></section>
+<section id="reports" class="page hidden"><div class="card"><h2>Reports</h2><p>Generate a time-added and activity report for a selected period. Dates use the host's local timezone.</p>
+<form id="reportForm" class="filters" onsubmit="return false;">
+<label>Report period<select id="reportPeriod"><option value="daily">Daily</option><option value="weekly">Weekly (Monday–Sunday)</option><option value="monthly">Monthly</option><option value="yearly">Yearly</option><option value="custom">Custom date range</option></select></label>
+<label>Reference date<input id="reportDate" type="date"></label>
+<label>Start date (custom)<input id="reportStart" type="date"></label>
+<label>End date (custom)<input id="reportEnd" type="date"></label>
+<button id="refreshReport" type="button">Generate report</button>
+</form>
+<p id="reportMeta" class="muted">Report range: — · 0 recorded events</p>
+<div class="actions"><button id="exportReportCsv" type="button">Download report CSV</button></div>
+</div>
+<div id="reportSummary" class="stat-grid"></div>
+<div class="card"><h2>Time added by service</h2><div class="log-list" id="reportAddedByService"><div class="log-row"><strong>Chaster</strong><span id="report-added-chaster">+00</span><small>Time added in this period</small></div><div class="log-row"><strong>EmlaLock</strong><span id="report-added-emlalock">+00</span><small>Time added in this period</small></div><div class="log-row"><strong>Chastify</strong><span id="report-added-chastify">+00</span><small>Time added in this period</small></div></div><small>Only successful additions recorded in the activity history are included.</small></div>
+<div class="card"><h2>Activity in this period</h2><div id="reportEvents" class="log-list"></div></div></section>
 <div id="toast" role="status" aria-live="polite"></div>
 </main><script src="/app.js"></script>
 </body></html>

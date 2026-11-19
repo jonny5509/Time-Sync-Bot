@@ -54,5 +54,24 @@ async function logEvent(level, message, details = {}) {
   return entry;
 }
 function getRecentLogs() { return recent; }
+
+function readAllLogs() {
+  try {
+    const text = fs.readFileSync(logFile, "utf8");
+    const entries = [];
+    for (const line of text.split(/\r?\n/)) {
+      if (!line.trim()) continue;
+      try {
+        const item = JSON.parse(line);
+        if (item && item.at) entries.push(item);
+      } catch {}
+    }
+    entries.reverse(); // newest first
+    return entries.length ? entries : [...recent];
+  } catch {
+    return [...recent];
+  }
+}
+
 function clearRecentLogs() { recent = []; }
-module.exports = { setDiscordClient, logEvent, getRecentLogs, clearRecentLogs, sendWebhook };
+module.exports = { setDiscordClient, logEvent, getRecentLogs, readAllLogs, clearRecentLogs, sendWebhook };

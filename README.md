@@ -2,13 +2,6 @@
 
 Windows-friendly local dashboard and Discord bot for comparing timer remaining times across Chaster, Chastify, and EmlaLock.
 
-## Quick setup (standard)
-1. **Prerequisites:** Windows with Node.js 20+ (the launcher can install Node.js LTS automatically).
-2. **Get the code:** Download/extract this folder (or clone) to a local path.
-3. **Configure environment:** Copy `.env.example` to `.env` if needed and set optional Discord IDs/webhook values. The Discord bot token is entered in the local Setup page (not stored in `.env`).
-4. **Install & run:** Run `Start.cmd`. On first run it installs dependencies (and Node.js LTS if needed), starts the server, and opens the dashboard.
-5. **Complete in-app setup:** Open Setup in the dashboard to add provider credentials, Discord settings, and preferences. Secrets are encrypted locally (Windows DPAPI). Never commit `.env`, credentials, or backups. Keep the dashboard on a trusted private network.
-
 ## Current status
 
 - **Chastify adapter implemented:** reads the selected lock through the user-wide Developer API and adds a positive time delta using `POST /api/apps/v1/lock/apply-time`. Use the exact 24-character hexadecimal `lock._id` and a key with `locks:read` and `locks:write`. The endpoint is non-idempotent, so the bot does not automatically retry time changes. Official docs: https://docs.chastify.net/developer-api/external-api-programs/
@@ -37,7 +30,7 @@ Mocked adapter tests are included. After installing dependencies, run `npm test`
 
 ## Windows quick start
 
-1. Run `Start.cmd` (double-click or run from a terminal).
+1. Double-click `Start Time Sync.bat`.
 2. If Node.js 20 or newer is missing, the launcher downloads and installs the latest official Node.js LTS release automatically. Windows may ask for permission to install software.
 3. The launcher installs project dependencies on first run, starts the local server, and opens `http://127.0.0.1:3000`.
 4. In Setup, follow the links beside each field to create or locate credentials:
