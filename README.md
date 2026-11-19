@@ -4,9 +4,9 @@ Windows-friendly local dashboard and Discord bot for comparing timer remaining t
 
 ## Current status
 
+- **Chaster adapter implemented:** reads the selected lock and adds a positive time delta with `POST /locks/{lockId}/update-time`, sending `{"duration": seconds}` with a Bearer token. The duration is expressed in seconds. Official API: https://api.chaster.app/api
 - **Chastify adapter implemented:** reads the selected lock through the user-wide Developer API and adds a positive time delta using `POST /api/apps/v1/lock/apply-time`. Use the exact 24-character hexadecimal `lock._id` and a key with `locks:read` and `locks:write`. The endpoint is non-idempotent, so the bot does not automatically retry time changes. Official docs: https://docs.chastify.net/developer-api/external-api-programs/
 - **EmlaLock adapter implemented:** reads `chastitysession.enddate` from `GET /info` and adds seconds through `GET /add`. The API requires the User ID and API key as HTTPS query parameters; the code redacts request/network errors to avoid logging the key. Official docs: https://about.emlalock.com/docs/api/
-- **Chaster adapter implemented:** reads the selected lock and adds a positive time delta with `POST /locks/{lockId}/update-time`, sending `{"duration": seconds}` with a Bearer token. The duration is expressed in seconds. Official API: https://api.chaster.app/api
 - **Live synchronization can write to all three providers** when all integrations are enabled, configured, readable, and the computed additions pass the configured safety limit. The bot computes each difference against the longest timer and sends only that delta; verify provider timers after a real sync.
 
 These API integrations are committed but have **not yet been tested with real provider credentials**. Treat them as implementation-in-progress, not production-ready.
@@ -41,7 +41,7 @@ Mocked adapter tests are included. After installing dependencies, run `npm test`
 
 ## Security
 
-Secrets are encrypted for the current Windows user using Windows DPAPI. Never commit credentials or `.env` files. The dashboard listens on network interfaces so other devices on your local network can use `http://<machine-ip>:3000`. **There is no dashboard login**, so only use this on a trusted private network, do not port-forward it, and use Windows Firewall to restrict access if needed. The dashboard can manage credentials and trigger timer changes. EmlaLock's documented API requires the key in the HTTPS query string; the adapter never logs the URL and redacts network errors. Chastify time-change requests are not retried automatically.
+Secrets are encrypted for the current Windows user using Windows DPAPI. Never commit credentials or `.env` files. The dashboard listens on network interfaces so other devices on your local network can use `http://<machine-ip>:3000`. **There is no dashboard login**, so only use this on a trusted private network, do not port-forward it, and use Windows Firewall to restrict access if needed. The dashboard can manage credentials and trigger timer changes. Chastify time-change requests are not retried automatically. EmlaLock's documented API requires the key in the HTTPS query string; the adapter never logs the URL and redacts network errors.
 
 ## Settings backup and restore
 
