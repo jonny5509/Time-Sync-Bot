@@ -1,5 +1,7 @@
 # Time Sync Bot
 
+[![Downloads](https://img.shields.io/github/downloads/jonny5509/Time-Sync-Bot/total?label=downloads)](https://github.com/jonny5509/Time-Sync-Bot/releases) [![Version](https://img.shields.io/github/v/release/jonny5509/Time-Sync-Bot?display_name=tag&sort=semver)](https://github.com/jonny5509/Time-Sync-Bot/releases/latest)
+
 Windows-friendly local dashboard and Discord bot for comparing timer remaining times across Chaster, Chastify, and EmlaLock.
 
 ## Current status
